@@ -3,12 +3,14 @@ name = "komodo-op"
 tags = ["infrastructure", "1password-connect"]
 
 [stack.config]
-server = "docker"
+server = "homelab-vps"
 poll_for_updates = true
 auto_update = true
 # A partial redeploy's `down` also removes komodo-op, which depends on op-connect-api, and its `up` never restores it.
 auto_update_all_services = true
 destroy_before_deploy = true
+# Builds komodo-op before the stack is taken down, so a failed build leaves the running stack in place.
+run_build = true
 git_account = "brumi1024"
 repo = "brumi1024/deploy-komodo-op"
 branch = "main"
@@ -19,7 +21,7 @@ file_paths = [
 ]
 
 environment = """
-KOMODO_HOST=https://komodo.bzst.dev
+KOMODO_HOST=http://komodo-core:9120
 KOMODO_API_KEY=[[KOMODO_API_KEY]]
 KOMODO_API_SECRET=[[KOMODO_API_SECRET]]
 OP_SERVICE_ACCOUNT_TOKEN=[[OP_SERVICE_ACCOUNT_TOKEN]]
