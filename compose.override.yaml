@@ -3,9 +3,8 @@
 
 services:
   op-connect-api:
-      # Upstream publishes 8080 on every interface; only komodo-op needs it, over the compose network.
-      ports: !override
-        - "127.0.0.1:8080:8080"
+      # Only komodo-op calls Connect, over the compose network, so nothing is published on the host.
+      ports: !reset []
       volumes: !override
         # Remove the credentials file mount by explicitly setting volumes
         - "op-connect-data:/home/opuser/.op/data"
@@ -20,6 +19,15 @@ services:
         # Override to use Base64-encoded credentials from Komodo variable
         OP_SESSION: "${OP_CREDENTIALS_BASE64}"
   komodo-op:
+    # Upstream's published arm64 image contains amd64 binaries, so the image is built on the host from pinned source.
+    image: !reset null
+    build:
+      context: ./komodo-op-build
+      pull: true
+    # Core's container is reachable as komodo-core on vps-ingress, so sync does not depend on Caddy or public DNS.
+    networks:
+      - default
+      - vps-ingress
     environment:
       # Override with actual Komodo configuration
       KOMODO_HOST: "${KOMODO_HOST}"
@@ -30,3 +38,7 @@ services:
       SYNC_INTERVAL: "${SYNC_INTERVAL:-5m}"
       LOG_LEVEL: "${LOG_LEVEL:-INFO}"
       # OP_CONNECT_HOST is fine as-is since it's internal Docker networking
+
+networks:
+  vps-ingress:
+    external: true

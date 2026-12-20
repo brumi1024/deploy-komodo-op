@@ -27,3 +27,4 @@ These must exist as Komodo global variables before deployment:
 - `docker-compose.yaml`: Base compose from upstream
 - `compose.override.yaml`: Komodo-specific overrides
 - `stack.toml`: Komodo deployment configuration
+- `komodo-op-build/Dockerfile`: builds komodo-op from a pinned upstream commit for the host's architecture, since upstream's arm64 image contains amd64 binaries
