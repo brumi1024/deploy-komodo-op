@@ -3,8 +3,7 @@
 
 services:
   op-connect-api:
-      # Upstream publishes 8080 on every interface. This stack now runs on the
-      # internet-facing host, where only the loopback binding is defensible.
+      # Upstream publishes 8080 on every interface; only komodo-op needs it, over the compose network.
       ports: !override
         - "127.0.0.1:8080:8080"
       volumes: !override
@@ -28,6 +27,6 @@ services:
       KOMODO_API_SECRET: "${KOMODO_API_SECRET}"
       OP_SERVICE_ACCOUNT_TOKEN: "${OP_SERVICE_ACCOUNT_TOKEN}"
       OP_VAULT: "${OP_VAULT}"
-      SYNC_INTERVAL: "${SYNC_INTERVAL:-30s}"
+      SYNC_INTERVAL: "${SYNC_INTERVAL:-5m}"
       LOG_LEVEL: "${LOG_LEVEL:-INFO}"
       # OP_CONNECT_HOST is fine as-is since it's internal Docker networking
